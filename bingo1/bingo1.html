@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Royal - Cassino Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4a, #ffd700);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px gold); }
+            50% { filter: drop-shadow(0 0 20px gold); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .mascot {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            animation: bounce 2s infinite;
+            border: 3px solid gold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .mascot::before {
+            content: "BR";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-screen {
+            display: none;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .purchase-screen {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .card-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card-option {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .card-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .card-option.selected {
+            border-color: gold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .qty-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qty-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.5);
+        }
+
+        .quantity {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .total-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            border: 2px solid gold;
+        }
+
+        .buy-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .buy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .buy-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .bingo-globe {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(45deg, #ffd700, #ffed4a);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            animation: globeRotate 8s linear infinite;
+            border: 5px solid #fff;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .globe-paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes globeRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .globe-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), transparent 50%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-ball {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .ball-1 { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .ball-2 { background: linear-gradient(45deg, #3498db, #2980b9); }
+        .ball-3 { background: linear-gradient(45deg, #2ecc71, #27ae60); }
+        .ball-4 { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .ball-5 { background: linear-gradient(45deg, #9b59b6, #8e44ad); }
+
+        @keyframes ballFloat1 {
+            0%, 100% { transform: translate(30px, 40px) rotate(0deg); }
+            25% { transform: translate(180px, 60px) rotate(90deg); }
+            50% { transform: translate(160px, 160px) rotate(180deg); }
+            75% { transform: translate(50px, 140px) rotate(270deg); }
+        }
+
+        @keyframes ballFloat2 {
+            0%, 100% { transform: translate(200px, 80px) rotate(0deg); }
+            25% { transform: translate(80px, 180px) rotate(90deg); }
+            50% { transform: translate(40px, 50px) rotate(180deg); }
+            75% { transform: translate(170px, 30px) rotate(270deg); }
+        }
+
+        @keyframes ballFloat3 {
+            0%, 100% { transform: translate(120px, 200px) rotate(0deg); }
+            25% { transform: translate(30px, 100px) rotate(90deg); }
+            50% { transform: translate(190px, 120px) rotate(180deg); }
+            75% { transform: translate(150px, 170px) rotate(270deg); }
+        }
+
+        @keyframes ballFloat4 {
+            0%, 100% { transform: translate(60px, 120px) rotate(0deg); }
+            25% { transform: translate(140px, 40px) rotate(90deg); }
+            50% { transform: translate(210px, 150px) rotate(180deg); }
+            75% { transform: translate(90px, 190px) rotate(270deg); }
+        }
+
+        @keyframes ballFloat5 {
+            0%, 100% { transform: translate(180px, 170px) rotate(0deg); }
+            25% { transform: translate(110px, 70px) rotate(90deg); }
+            50% { transform: translate(70px, 180px) rotate(180deg); }
+            75% { transform: translate(200px, 100px) rotate(270deg); }
+        }
+
+        .ball-drop-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: ballDrop 1s ease-out forwards;
+            z-index: 10;
+        }
+
+        @keyframes ballDrop {
+            0% { transform: translate(-50%, -200px) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50px) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+
+        .ball-exit-animation {
+            animation: ballExit 0.8s ease-in forwards;
+        }
+
+        @keyframes ballExit {
+            0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, 200px) scale(0.3); opacity: 0; }
+        }
+
+        .drawn-numbers {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .drawn-numbers h3 {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 5px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .drawn-number {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            animation: numberAppear 0.5s ease;
+        }
+
+        @keyframes numberAppear {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .bingo-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px solid gold;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .bingo-card.winner {
+            border-color: #28a745;
+            box-shadow: 0 0 30px rgba(40, 167, 69, 0.6);
+            animation: winnerGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes winnerGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+        }
+
+        .card-number {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card-number.marked {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            transform: scale(0.9);
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.5);
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            margin: 0 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .bingo-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .bingo-text {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4a, #ffd700);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: bingoGlow 1s ease-in-out infinite;
+            text-align: center;
+        }
+
+        @keyframes bingoGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px gold); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 40px gold); }
+        }
+
+        .winner-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid gold;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            z-index: 1001;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .current-ball {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .current-ball-number {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            margin: 0 10px;
+            border: 3px solid gold;
+            animation: ballPulse 1s ease infinite;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+
+        @keyframes ballPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-info {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .payment-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .payment-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid gold;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .pix-code {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .auto-play-section {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid gold;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .auto-play-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .ball-tube {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+            border-radius: 20px 20px 10px 10px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .game-screen {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-btn {
+                display: block;
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            .bingo-globe {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        .audio-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .audio-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid gold;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: gold;
+            font-size: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="audio-controls">
+        <button class="audio-btn" id="audioToggle" onclick="toggleAudio()">♪</button>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">BINGO ROYAL</div>
+            <div class="mascot"></div>
+            <p class="subtitle">O melhor cassino de bingo online do Brasil</p>
+        </div>
+
+        <div class="purchase-screen" id="purchaseScreen">
+            <h2 style="text-align: center; color: #ffd700; margin-bottom: 20px;">Escolha suas Cartelas</h2>
+            
+            <div class="card-options">
+                <div class="card-option" data-type="1">
+                    <div class="price">R$ 1,00</div>
+                    <div>20 números</div>
+                    <div>30 bolas sorteadas</div>
+                    <small>Maior chance de ganhar</small>
+                </div>
+                <div class="card-option" data-type="5">
+                    <div class="price">R$ 5,00</div>
+                    <div>30 números</div>
+                    <div>40 bolas sorteadas</div>
+                    <small>Equilibrio perfeito</small>
+                </div>
+                <div class="card-option" data-type="10">
+                    <div class="price">R$ 10,00</div>
+                    <div>40 números</div>
+                    <div>50 bolas sorteadas</div>
+                    <small>Maior prêmio</small>
+                </div>
+            </div>
+
+            <div class="quantity-controls">
+                <button class="qty-btn" onclick="changeQuantity(-1)">-</button>
+                <div class="quantity" id="quantity">1</div>
+                <button class="qty-btn" onclick="changeQuantity(1)">+</button>
+            </div>
+
+            <div class="total-display" id="totalDisplay">
+                <div>Total: R$ 0,00</div>
+            </div>
+
+            <div class="auto-play-section">
+                <h4 style="color: #ffd700; margin-bottom: 10px;">Modo Automático</h4>
+                <p style="font-size: 0.9rem; margin-bottom: 15px;">Ativar sorteio automático das bolas</p>
+                <div class="auto-play-controls">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoPlayToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Sorteio Automático</span>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label>Velocidade (ms): </label>
+                    <input type="range" id="speedControl" min="800" max="3000" value="1500" style="width: 150px;">
+                    <span id="speedDisplay">1.5s</span>
+                </div>
+            </div>
+
+            <button class="buy-btn" onclick="simulatePayment()">
+                Comprar Cartelas
+            </button>
+        </div>
+
+        <div class="game-screen" id="gameScreen">
+            <div class="main-game">
+                <div class="bingo-globe" id="bingoGlobe">
+                    <div class="globe-inner">
+                        <!-- Bolas flutuantes automáticas -->
+                        <div class="floating-ball ball-1" style="animation: ballFloat1 6s ease-in-out infinite;">15</div>
+                        <div class="floating-ball ball-2" style="animation: ballFloat2 7s ease-in-out infinite;">27</div>
+                        <div class="floating-ball ball-3" style="animation: ballFloat3 5s ease-in-out infinite;">42</div>
+                        <div class="floating-ball ball-4" style="animation: ballFloat4 8s ease-in-out infinite;">56</div>
+                        <div class="floating-ball ball-5" style="animation: ballFloat5 6.5s ease-in-out infinite;">03</div>
+                    </div>
+                    <div class="ball-tube"></div>
+                </div>
+
+                <div class="current-ball" id="currentBall" style="display: none;">
+                    <div>Última bola sorteada:</div>
+                    <div class="current-ball-number" id="currentBallNumber"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn" id="startBtn" onclick="startGame()">Iniciar Sorteio</button>
+                    <button class="control-btn" id="nextBtn" onclick="drawNext()" disabled>Próxima Bola</button>
+                    <button class="control-btn" id="pauseBtn" onclick="pauseGame()" disabled style="background: linear-gradient(45deg, #f39c12, #e67e22);">Pausar</button>
+                    <button class="control-btn" onclick="resetGame()">Novo Jogo</button>
+                </div>
+
+                <div class="cards-container" id="cardsContainer"></div>
+            </div>
+
+            <div class="game-info">
+                <div class="drawn-numbers">
+                    <h3>Números Sorteados</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="numbers-grid" id="drawnNumbers"></div>
+                </div>
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <div id="gameStats">
+                        <div style="margin-bottom: 10px;">
+                            <strong>Bolas restantes: <span id="ballsLeft">0</span></strong>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>Cartelas ativas: <span id="activeCards">0</span></strong>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>Tempo de jogo: <span id="gameTime">00:00</span></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255, 215, 0, 0.1); border-radius: 10px;">
+                    <h4 style="color: #ffd700; margin-bottom: 10px; text-align: center;">Próximas Bolas</h4>
+                    <div id="nextBalls" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-content">
+            <h3 style="color: #ffd700; margin-bottom: 20px;">Pagamento PIX</h3>
+            <p>Escaneie o QR Code ou copie a chave PIX:</p>
+            <div class="pix-code" id="pixCode">
+                00020126360014BR.GOV.BCB.PIX01148889999999999952040000530398654041.005802BR5925BINGO ROYAL LTDA6009SAO PAULO62070503***6304ABCD
+            </div>
+            <p style="margin: 15px 0; color: #ffd700;">
+                Valor: R$ <span id="paymentAmount">0,00</span>
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button class="control-btn" style="flex: 1;" onclick="copyPix()">Copiar PIX</button>
+                <button class="control-btn" style="flex: 1;" onclick="confirmPayment()">Confirmar Pagamento</button>
+            </div>
+            <button class="control-btn" style="margin-top: 10px; width: 100%; background: #dc3545;" onclick="closePaymentModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="bingo-animation" id="bingoAnimation">
+        <div class="bingo-text">BINGO!</div>
+    </div>
+
+    <div class="winner-form" id="winnerForm">
+        <h3 style="text-align: center; color: #ffd700; margin-bottom: 20px;">PARABÉNS! VOCÊ GANHOU!</h3>
+        <form id="prizeForm">
+            <div class="form-group">
+                <label>Nome Completo:</label>
+                <input type="text" id="winnerName" required>
+            </div>
+            <div class="form-group">
+                <label>Telefone:</label>
+                <input type="tel" id="winnerPhone" required>
+            </div>
+            <div class="form-group">
+                <label>Chave PIX:</label>
+                <input type="text" id="winnerPix" required>
+            </div>
+            <button type="submit" class="submit-btn">Solicitar Prêmio</button>
+        </form>
+    </div>
+
+    <script>
+        let gameState = {
+            selectedType: 1,
+            quantity: 1,
+            cards: [],
+            drawnNumbers: [],
+            maxBalls: 30,
+            currentBall: 0,
+            gameActive: false,
+            audioEnabled: true,
+            autoPlay: false,
+            autoPlaySpeed: 1500,
+            autoPlayInterval: null,
+            gamePaused: false,
+            gameStartTime: null,
+            gameTimeInterval: null,
+            nextBallsQueue: []
+        };
+
+        const cardConfigs = {
+            1: { price: 1, numbers: 20, maxBalls: 30 },
+            5: { price: 5, numbers: 30, maxBalls: 40 },
+            10: { price: 10, numbers: 40, maxBalls: 50 }
+        };
+
+        // Criar estrelas animadas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Atualizar números das bolas flutuantes
+        function updateFloatingBalls() {
+            const balls = document.querySelectorAll('.floating-ball');
+            balls.forEach(ball => {
+                const randomNum = Math.floor(Math.random() * 60) + 1;
+                ball.textContent = randomNum.toString().padStart(2, '0');
+            });
+        }
+
+        // Seleção de tipo de cartela
+        document.querySelectorAll('.card-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.card-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.selectedType = parseInt(this.dataset.type);
+                updateTotal();
+            });
+        });
+
+        // Primeira opção selecionada por padrão
+        document.querySelector('.card-option[data-type="1"]').classList.add('selected');
+
+        // Controles de velocidade
+        document.getElementById('speedControl').addEventListener('input', function() {
+            gameState.autoPlaySpeed = parseInt(this.value);
+            document.getElementById('speedDisplay').textContent = (this.value / 1000).toFixed(1) + 's';
+        });
+
+        function changeQuantity(delta) {
+            gameState.quantity = Math.max(1, Math.min(10, gameState.quantity + delta));
+            document.getElementById('quantity').textContent = gameState.quantity;
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const total = gameState.selectedType * gameState.quantity;
+            document.getElementById('totalDisplay').innerHTML = `<div>Total: R$ ${total.toFixed(2)}</div>`;
+        }
+
+        function simulatePayment() {
+            const total = gameState.selectedType * gameState.quantity;
+            document.getElementById('paymentAmount').textContent = total.toFixed(2);
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function copyPix() {
+            const pixCode = document.getElementById('pixCode').textContent;
+            navigator.clipboard.writeText(pixCode).then(() => {
+                showNotification('Código PIX copiado para a área de transferência!', 'success');
+            });
+        }
+
+        function confirmPayment() {
+            const loadingBtn = event.target;
+            loadingBtn.textContent = 'Processando...';
+            loadingBtn.disabled = true;
+            
+            setTimeout(() => {
+                playSound('success');
+                generateCards();
+                closePaymentModal();
+                document.getElementById('purchaseScreen').style.display = 'none';
+                document.getElementById('gameScreen').style.display = 'grid';
+                updateGameStats();
+                showNotification('Pagamento confirmado! Cartelas geradas com sucesso!', 'success');
+                
+                loadingBtn.textContent = 'Confirmar Pagamento';
+                loadingBtn.disabled = false;
+            }, 2000);
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function generateCards() {
+            const config = cardConfigs[gameState.selectedType];
+            gameState.maxBalls = config.maxBalls;
+            gameState.cards = [];
+
+            for (let i = 0; i < gameState.quantity; i++) {
+                const numbers = generateUniqueNumbers(1, 60, config.numbers);
+                gameState.cards.push({
+                    id: i,
+                    numbers: numbers,
+                    markedNumbers: new Set(),
+                    completed: false
+                });
+            }
+
+            renderCards();
+            generateNextBallsQueue();
+        }
+
+        function generateUniqueNumbers(min, max, count) {
+            const numbers = [];
+            const available = [];
+            
+            for (let i = min; i <= max; i++) {
+                available.push(i);
+            }
+            
+            for (let i = 0; i < count; i++) {
+                const index = Math.floor(Math.random() * available.length);
+                numbers.push(available.splice(index, 1)[0]);
+            }
+            
+            return numbers.sort((a, b) => a - b);
+        }
+
+        function generateNextBallsQueue() {
+            gameState.nextBallsQueue = [];
+            const available = [];
+            
+            for (let i = 1; i <= 60; i++) {
+                available.push(i);
+            }
+            
+            // Embaralhar
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [available[i], available[j]] = [available[j], available[i]];
+            }
+            
+            gameState.nextBallsQueue = available.slice(0, gameState.maxBalls);
+            updateNextBallsDisplay();
+        }
+
+        function updateNextBallsDisplay() {
+            const container = document.getElementById('nextBalls');
+            container.innerHTML = '';
+            
+            const nextFive = gameState.nextBallsQueue.slice(gameState.drawnNumbers.length, gameState.drawnNumbers.length + 5);
+            
+            nextFive.forEach((num, index) => {
+                const ballElement = document.createElement('div');
+                ballElement.style.cssText = `
+                    width: 30px;
+                    height: 30px;
+                    background: linear-gradient(45deg, #667eea, #764ba2);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-weight: bold;
+                    font-size: 12px;
+                    border: 2px solid ${index === 0 ? 'gold' : 'white'};
+                    opacity: ${index === 0 ? '1' : '0.7'};
+                `;
+                ballElement.textContent = num;
+                container.appendChild(ballElement);
+            });
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            gameState.cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'bingo-card';
+                cardElement.id = `card-${card.id}`;
+                cardElement.innerHTML = `
+                    <div class="card-header">
+                        Cartela ${card.id + 1} - R$ ${gameState.selectedType.toFixed(2)}
+                        <div style="font-size: 0.8rem; margin-top: 5px;">
+                            Marcados: <span id="marked-${card.id}">0</span>/${card.numbers.length}
+                        </div>
+                    </div>
+                    <div class="card-grid">
+                        ${card.numbers.map(num => `
+                            <div class="card-number" data-card="${card.id}" data-number="${num}">
+                                ${num}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(cardElement);
+            });
+        }
+
+        function startGame() {
+            gameState.gameActive = true;
+            gameState.gamePaused = false;
+            gameState.drawnNumbers = [];
+            gameState.gameStartTime = Date.now();
+            gameState.autoPlay = document.getElementById('autoPlayToggle').checked;
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('bingoGlobe').classList.remove('globe-paused');
+            
+            playSound('gameStart');
+            updateGameStats();
+            startGameTimer();
+            showNotification('Jogo iniciado! Boa sorte!', 'info');
+
+            if (gameState.autoPlay) {
+                startAutoPlay();
+            }
+        }
+
+        function pauseGame() {
+            if (gameState.gamePaused) {
+                // Retomar jogo
+                gameState.gamePaused = false;
+                document.getElementById('pauseBtn').textContent = 'Pausar';
+                document.getElementById('nextBtn').disabled = false;
+                document.getElementById('bingoGlobe').classList.remove('globe-paused');
+                
+                if (gameState.autoPlay) {
+                    startAutoPlay();
+                }
+                showNotification('Jogo retomado!', 'info');
+            } else {
+                // Pausar jogo
+                gameState.gamePaused = true;
+                document.getElementById('pauseBtn').textContent = 'Retomar';
+                document.getElementById('nextBtn').disabled = true;
+                document.getElementById('bingoGlobe').classList.add('globe-paused');
+                stopAutoPlay();
+                showNotification('Jogo pausado!', 'warning');
+            }
+        }
+
+        function startGameTimer() {
+            gameState.gameTimeInterval = setInterval(() => {
+                if (!gameState.gamePaused && gameState.gameActive) {
+                    const elapsed = Date.now() - gameState.gameStartTime;
+                    const minutes = Math.floor(elapsed / 60000);
+                    const seconds = Math.floor((elapsed % 60000) / 1000);
+                    document.getElementById('gameTime').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function startAutoPlay() {
+            if (gameState.autoPlayInterval) {
+                clearInterval(gameState.autoPlayInterval);
+            }
+
+            gameState.autoPlayInterval = setInterval(() => {
+                if (gameState.gameActive && !gameState.gamePaused && gameState.drawnNumbers.length < gameState.maxBalls) {
+                    drawNext();
+                } else {
+                    stopAutoPlay();
+                }
+            }, gameState.autoPlaySpeed);
+        }
+
+        function stopAutoPlay() {
+            if (gameState.autoPlayInterval) {
+                clearInterval(gameState.autoPlayInterval);
+                gameState.autoPlayInterval = null;
+            }
+        }
+
+        function drawNext() {
+            if (gameState.gamePaused || gameState.drawnNumbers.length >= gameState.maxBalls) {
+                endGame(false);
+                return;
+            }
+
+            const newNumber = gameState.nextBallsQueue[gameState.drawnNumbers.length];
+            gameState.drawnNumbers.push(newNumber);
+            gameState.currentBall = newNumber;
+
+            playSound('ballDrop');
+            animateBallDraw(newNumber);
+            markNumbers(newNumber);
+            updateDrawnNumbers();
+            updateGameStats();
+            updateNextBallsDisplay();
+            checkForWinners();
+
+            if (gameState.drawnNumbers.length >= gameState.maxBalls) {
+                setTimeout(() => endGame(false), 1000);
+            }
+        }
+
+        function animateBallDraw(number) {
+            document.getElementById('currentBall').style.display = 'block';
+            document.getElementById('currentBallNumber').textContent = number;
+            
+            // Criar animação de bola caindo
+            const globe = document.getElementById('bingoGlobe');
+            const droppedBall = document.createElement('div');
+            droppedBall.className = 'floating-ball ball-drop-animation';
+            droppedBall.textContent = number;
+            droppedBall.style.cssText = `
+                background: linear-gradient(45deg, #ff6b35, #f7931e);
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            `;
+            
+            globe.appendChild(droppedBall);
+            
+            // Remover a bola após a animação
+            setTimeout(() => {
+                droppedBall.classList.add('ball-exit-animation');
+                setTimeout(() => {
+                    if (droppedBall.parentNode) {
+                        droppedBall.parentNode.removeChild(droppedBall);
+                    }
+                }, 800);
+            }, 1000);
+
+            // Atualizar bolas flutuantes
+            updateFloatingBalls();
+        }
+
+        function markNumbers(number) {
+            gameState.cards.forEach(card => {
+                if (card.numbers.includes(number) && !card.completed) {
+                    card.markedNumbers.add(number);
+                    
+                    const element = document.querySelector(`[data-card="${card.id}"][data-number="${number}"]`);
+                    if (element) {
+                        element.classList.add('marked');
+                        setTimeout(() => {
+                            element.style.transform = 'scale(1.2)';
+                            setTimeout(() => {
+                                element.style.transform = 'scale(0.9)';
+                            }, 150);
+                        }, 100);
+                    }
+                    
+                    // Atualizar contador
+                    document.getElementById(`marked-${card.id}`).textContent = card.markedNumbers.size;
+                }
+            });
+        }
+
+        function updateDrawnNumbers() {
+            const container = document.getElementById('drawnNumbers');
+            const drawnNumber = document.createElement('div');
+            drawnNumber.className = 'drawn-number';
+            drawnNumber.textContent = gameState.currentBall;
+            container.appendChild(drawnNumber);
+
+            container.scrollTop = container.scrollHeight;
+
+            const progress = (gameState.drawnNumbers.length / gameState.maxBalls) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateGameStats() {
+            document.getElementById('ballsLeft').textContent = gameState.maxBalls - gameState.drawnNumbers.length;
+            document.getElementById('activeCards').textContent = gameState.cards.filter(card => !card.completed).length;
+        }
+
+        function checkForWinners() {
+            gameState.cards.forEach(card => {
+                if (!card.completed && card.markedNumbers.size === card.numbers.length) {
+                    card.completed = true;
+                    document.getElementById(`card-${card.id}`).classList.add('winner');
+                    showBingoAnimation();
+                    endGame(true);
+                }
+            });
+        }
+
+        function showBingoAnimation() {
+            const animation = document.getElementById('bingoAnimation');
+            animation.style.display = 'flex';
+            playSound('bingo');
+            
+            setTimeout(() => {
+                animation.style.display = 'none';
+                document.getElementById('winnerForm').style.display = 'block';
+            }, 3000);
+        }
+
+        function endGame(won) {
+            gameState.gameActive = false;
+            gameState.gamePaused = false;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('bingoGlobe').classList.add('globe-paused');
+            stopAutoPlay();
+            
+            if (gameState.gameTimeInterval) {
+                clearInterval(gameState.gameTimeInterval);
+            }
+            
+            if (!won) {
+                setTimeout(() => {
+                    showNotification('Que pena! Você não completou nenhuma cartela. Tente novamente!', 'error');
+                }, 500);
+            }
+        }
+
+        function resetGame() {
+            if (confirm('Deseja reiniciar o jogo? Você precisará comprar novas cartelas.')) {
+                stopAutoPlay();
+                
+                if (gameState.gameTimeInterval) {
+                    clearInterval(gameState.gameTimeInterval);
+                }
+                
+                gameState = {
+                    selectedType: 1,
+                    quantity: 1,
+                    cards: [],
+                    drawnNumbers: [],
+                    maxBalls: 30,
+                    currentBall: 0,
+                    gameActive: false,
+                    audioEnabled: gameState.audioEnabled,
+                    autoPlay: false,
+                    autoPlaySpeed: 1500,
+                    autoPlayInterval: null,
+                    gamePaused: false,
+                    gameStartTime: null,
+                    gameTimeInterval: null,
+                    nextBallsQueue: []
+                };
+                
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('purchaseScreen').style.display = 'block';
+                document.getElementById('winnerForm').style.display = 'none';
+                document.getElementById('currentBall').style.display = 'none';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('drawnNumbers').innerHTML = '';
+                document.getElementById('progressFill').style.width = '0%';
+                document.getElementById('gameTime').textContent = '00:00';
+                document.getElementById('bingoGlobe').classList.remove('globe-paused');
+                
+                // Reset selections
+                document.querySelectorAll('.card-option').forEach(opt => opt.classList.remove('selected'));
+                document.querySelector('.card-option[data-type="1"]').classList.add('selected');
+                document.getElementById('quantity').textContent = '1';
+                document.getElementById('autoPlayToggle').checked = false;
+                updateTotal();
+                
+                showNotification('Jogo reiniciado! Compre novas cartelas para jogar novamente.', 'info');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            
+            // Cores baseadas no tipo
+            const colors = {
+                success: 'linear-gradient(45deg, #28a745, #20c997)',
+                error: 'linear-gradient(45deg, #dc3545, #c82333)',
+                warning: 'linear-gradient(45deg, #ffc107, #e0a800)',
+                info: 'linear-gradient(45deg, #17a2b8, #138496)'
+            };
+            
+            notification.style.background = colors[type] || colors.info;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Form submission
+        document.getElementById('prizeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const winnerData = {
+                name: document.getElementById('winnerName').value,
+                phone: document.getElementById('winnerPhone').value,
+                pix: document.getElementById('winnerPix').value,
+                prize: gameState.selectedType * gameState.quantity * 15, // 15x o valor da cartela
+                timestamp: new Date().toISOString(),
+                gameTime: document.getElementById('gameTime').textContent
+            };
+            
+            console.log('Dados do ganhador:', winnerData);
+            localStorage.setItem('bingoWinner_' + Date.now(), JSON.stringify(winnerData));
+            
+            showNotification(`Parabéns! Seu prêmio de R$ ${winnerData.prize.toFixed(2)} foi solicitado! Nossa equipe entrará em contato em até 24 horas.`, 'success');
+            
+            document.getElementById('winnerForm').style.display = 'none';
+            resetGame();
+        });
+
+        // Sistema de áudio
+        function playSound(type) {
+            if (!gameState.audioEnabled) return;
+            
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            switch (type) {
+                case 'ballDrop':
+                    playTone(audioContext, 800, 0.15);
+                    setTimeout(() => playTone(audioContext, 600, 0.1), 100);
+                    break;
+                case 'success':
+                    playTone(audioContext, 523, 0.2);
+                    setTimeout(() => playTone(audioContext, 659, 0.2), 150);
+                    setTimeout(() => playTone(audioContext, 784, 0.3), 300);
+                    break;
+                case 'bingo':
+                    playTone(audioContext, 523, 0.4);
+                    setTimeout(() => playTone(audioContext, 659, 0.4), 200);
+                    setTimeout(() => playTone(audioContext, 784, 0.4), 400);
+                    setTimeout(() => playTone(audioContext, 1047, 0.6), 600);
+                    break;
+                case 'gameStart':
+                    playTone(audioContext, 440, 0.3);
+                    setTimeout(() => playTone(audioContext, 554, 0.3), 200);
+                    break;
+            }
+        }
+
+        function playTone(audioContext, frequency, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function toggleAudio() {
+            gameState.audioEnabled = !gameState.audioEnabled;
+            document.getElementById('audioToggle').textContent = gameState.audioEnabled ? '♪' : '♫';
+        }
+
+        // Inicialização
+        createStars();
+        updateTotal();
+        updateFloatingBalls();
+
+        // Atualizar bolas flutuantes a cada 5 segundos
+        setInterval(updateFloatingBalls, 5000);
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', function(e) {
+            if (gameState.gameActive && !gameState.gamePaused) {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (!document.getElementById('nextBtn').disabled) {
+                        drawNext();
+                    }
+                }
+            }
+            
+            if (e.code === 'KeyP' && gameState.gameActive) {
+                e.preventDefault();
+                pauseGame();
+            }
+        });
+
+    </script>
+</body>
+</html>
